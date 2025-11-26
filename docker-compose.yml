@@ -5,9 +5,9 @@ services:
     build: .
     image: project-info-mcp:latest
     container_name: project-info-mcp
-    # No ports are exposed because this MCP server uses stdio transport.
-    # It is intended to be launched by a client via `docker run` (command transport)
-    # or kept running if you prefer to exec into it for testing.
+    # The MCP server runs over HTTP transport on port 8000.
+    ports:
+      - "8000:8000"
     # To keep logs easily visible:
     stdin_open: true
     tty: true

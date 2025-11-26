@@ -1,6 +1,8 @@
-# Project Info MCP — Docker + Claude Desktop Setup
+# Project Info MCP — HTTP Transport + Docker Setup
 
 This repository contains a minimal FastMCP 2.x server that exposes a single resource: the file `project_info.md` (served as `text/markdown`).
+
+It now uses FastMCP's built‑in HTTP transport (no separate FastAPI server). The service listens on port `8000` and speaks the Model Context Protocol over HTTP. This is intended for MCP‑aware clients (e.g., Claude Desktop, dev tools), not as a generic REST API.
 
 Below you will find instructions to:
 - Build and run the server with Docker Desktop
@@ -26,20 +28,20 @@ Notes:
 
 
 ## Run the container (manual test)
-The server uses stdio (no ports). You can run it interactively to see logs:
+The MCP server runs over HTTP on port 8000. You can run the container interactively to see logs:
 
 ```bash
 docker run --rm -it project-info-mcp:latest
 ```
 
-If you want the container to serve your current local `project_info.md` (so edits are reflected live), mount it read-only:
+If you want the container to serve your current local `project_info.md` (so edits are reflected live), mount it read-only, and publish port 8000:
 
 ```bash
 # Windows PowerShell (from project root)
-docker run --rm -i -v "$PWD/project_info.md:/app/project_info.md:ro" project-info-mcp:latest
+docker run --rm -i -p 8000:8000 -v "$PWD/project_info.md:/app/project_info.md:ro" project-info-mcp:latest
 
 # macOS/Linux
-docker run --rm -i -v "${PWD}/project_info.md:/app/project_info.md:ro" project-info-mcp:latest
+docker run --rm -i -p 8000:8000 -v "${PWD}/project_info.md:/app/project_info.md:ro" project-info-mcp:latest
 ```
 
 Tip (Windows CMD): replace `$PWD` with `%CD%`.
@@ -53,7 +55,34 @@ docker compose up --build
 docker compose down
 ```
 
-This is useful for keeping the container running while you exec/attach for debugging, but Claude Desktop typically launches MCP servers itself via a command, so Compose is optional.
+This is useful for keeping the container running while you exec/attach for debugging. The Compose file maps `8000:8000` for HTTP transport.
+
+## Using FastMCP HTTP transport
+
+The server code follows the FastMCP HTTP transport pattern:
+
+```python
+from fastmcp import FastMCP
+
+mcp = FastMCP("My MCP Server")
+
+@mcp.tool
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+
+if __name__ == "__main__":
+    mcp.run(transport="http", port=8000)
+```
+
+In this repository, we expose a resource instead of a tool. See `main.py` for the concrete implementation. Start the server locally with:
+
+```bash
+pip install -e .
+python main.py
+# MCP is listening on http://127.0.0.1:8000
+```
+
+Note: MCP over HTTP is not a human‑friendly REST API. Use an MCP‑capable client to connect.
 
 
 ## Configure Claude Desktop to use the container

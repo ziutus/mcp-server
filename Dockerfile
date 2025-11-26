@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Minimal image for running the FastMCP server
+# Minimal image for running the FastMCP server over HTTP transport
 FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -17,11 +17,9 @@ RUN apt-get update -y \
 
 # Copy only the files we actually need
 COPY pyproject.toml ./
-COPY main.py ./
-COPY project_info.md ./
 
-# Install runtime Python dependencies. We install fastmcp directly to avoid
-# needing to build a wheel for this tiny project.
+# Install runtime Python dependencies. We install fastmcp directly
+# to avoid needing to build a wheel for this tiny project.
 RUN python -m pip install --upgrade pip \
     && python -m pip install "fastmcp>=2.0,<3.0"
 
@@ -31,5 +29,10 @@ RUN useradd -m appuser \
 
 USER appuser
 
-# Default command: run the MCP server over stdio
+COPY main.py project_info.md ./
+
+# Expose the HTTP port used by FastMCP transport
+EXPOSE 8000
+
+# Default command: run the MCP server over HTTP transport
 CMD ["python", "main.py"]
