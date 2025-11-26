@@ -29,6 +29,7 @@ APP_NAME = "project-info-mcp"
 mcp = FastMCP(APP_NAME, version="0.1.0")
 
 PROJECT_INFO_PATH = Path(__file__).parent / "project_info.md"
+PROMPT1_PATH = Path(__file__).parent / "prompts" / "prompt1.txt"
 
 
 # FastMCP expects the first argument to be a valid URI, not a bare name.
@@ -40,6 +41,16 @@ def project_info_resource() -> str:
         return PROJECT_INFO_PATH.read_text(encoding="utf-8")
     except FileNotFoundError:
         return "# project_info.md not found\nPlease create the file in the project root."
+
+
+@mcp.prompt()
+def prompt1() -> list[dict]:
+    """Przykładowy prompt z pliku prompt1.txt"""
+    try:
+        content = PROMPT1_PATH.read_text(encoding="utf-8")
+        return [{"role": "user", "content": content}]
+    except FileNotFoundError:
+        return [{"role": "user", "content": "Prompt file not found"}]
 
 def main() -> None:
     # Start the MCP server over HTTP transport
