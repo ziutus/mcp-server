@@ -1,0 +1,18 @@
+# Ignore local files that should not be part of the Docker build context
+.git
+.gitignore
+.idea
+__pycache__
+.pytest_cache
+.mypy_cache
+.venv
+venv
+env
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.egg-info
+dist
+build
+uv.lock

@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  mcp-server:
+    build: .
+    image: project-info-mcp:latest
+    container_name: project-info-mcp
+    # No ports are exposed because this MCP server uses stdio transport.
+    # It is intended to be launched by a client via `docker run` (command transport)
+    # or kept running if you prefer to exec into it for testing.
+    # To keep logs easily visible:
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    # Example environment variables (none required by this app)
+    environment: []
+    # If you want to override the default command, uncomment below
+    # command: ["python", "main.py"]
